@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>敘視設計 Xù Shì Design｜2027 你的年度幸運色票</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F3EE',
+            rule: '#D8D2C8',
+            ink: '#1F1D1A',
+            muted: '#6E685F',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base uncoated paper texture using subtle SVG noise */
+    body {
+      background-color: #F6F3EE;
+      color: #1F1D1A;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    /* Fine registration crosshairs */
+    .reg-mark {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .reg-mark::before,
+    .reg-mark::after {
+      content: '';
+      position: absolute;
+      background-color: #B9B1A5;
+    }
+    .reg-mark::before {
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      transform: translateY(-50%);
+    }
+    .reg-mark::after {
+      left: 50%;
+      top: 0;
+      height: 100%;
+      width: 1px;
+      transform: translateX(-50%);
+    }
+
+    /* Subtle tactile shadow for Pantone cards */
+    .swatch-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E6E1D9;
+      box-shadow: 0 12px 30px -10px rgba(31, 29, 26, 0.08),
+                  0 2px 6px rgba(31, 29, 26, 0.03);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.4s ease;
+    }
+
+    /* Paper grain overlay on color blocks */
+    .color-grain {
+      position: relative;
+      overflow: hidden;
+    }
+    .color-grain::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* Sheen sweep animation during draw */
+    @keyframes sheenSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(220%) skewX(-18deg); }
+    }
+    .sheen-active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: sheenSweep 0.75s ease-in-out forwards;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Result card entrance */
+    @keyframes cardReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-reveal {
+      animation: cardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#1F1D1A] selection:text-[#F6F3EE]">
+
+  <!-- Main Editorial Frame -->
+  <div class="w-full max-w-4xl mx-auto px-5 sm:px-8 md:px-12 py-8 sm:py-12 flex-1 flex flex-col">
+
+    <!-- Top Registration Bar -->
+    <div class="flex items-center justify-between mb-6">
+      <div class="reg-mark" aria-hidden="true"></div>
+      <div class="flex items-center space-x-2 text-[10px] tracking-[0.22em] text-muted uppercase">
+        <span>CMYK</span>
+        <span class="inline-flex h-1.5 overflow-hidden border border-rule">
+          <span class="w-2.5 h-full bg-[#E8E2D5]"></span>
+          <span class="w-2.5 h-full bg-[#2C3E35]"></span>
+          <span class="w-2.5 h-full bg-[#D48D32]"></span>
+          <span class="w-2.5 h-full bg-[#C84B43]"></span>
+        </span>
+      </div>
+      <div class="reg-mark" aria-hidden="true"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="text-center border-t border-b border-rule py-7 sm:py-9">
+      <p class="text-[11px] sm:text-xs tracking-[0.26em] text-muted uppercase mb-3">
+        Xù Shì Design &nbsp;|&nbsp; 2027 New Year Greeting
+      </p>
+      <h1 class="font-serif text-3xl sm:text-4xl md:text-[42px] font-semibold tracking-[0.12em] text-ink leading-tight">
+        2027 你的年度幸運色票
+      </h1>
+      <p class="mt-3 text-[11px] sm:text-xs tracking-[0.24em] text-muted uppercase">
+        Click to Draw Your 2027 Color Swatch
+      </p>
+    </header>
+
+    <!-- Interactive Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center py-10 sm:py-14">
+
+      <!-- VIEW 1: Deck / Pre-Draw State -->
+      <section id="deck-view" class="w-full flex flex-col items-center">
+        <!-- Fan / Staggered Swatch Deck -->
+        <div
+          id="swatch-deck"
+          class="relative w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-5 items-end justify-center mb-10 sm:mb-12"
+        >
+          <!-- Card 1 -->
+          <div class="deck-card swatch-card p-2 pb-4 sm:p-2.5 sm:pb-5 transform sm:-translate-y-4 sm:-rotate-1 relative overflow-hidden">
+            <div class="color-grain w-full aspect-[4/5]" style="background-color: #E8E2D5;"></div>
+            <div class="mt-3 text-left">
+              <p class="text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] text-ink">PANTONE 2027-01</p>
+              <p class="text-[8px] sm:text-[9px] tracking-[0.08em] text-muted uppercase mt-0.5">Warm Linen</p>
+              <div class="h-px bg-rule my-2"></div>
+              <p class="text-[11px] font-serif tracking-[0.08em] text-ink">暖光米</p>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="deck-card swatch-card p-2 pb-4 sm:p-2.5 sm:pb-5 transform sm:translate-y-3 sm:rotate-1 relative overflow-hidden">
+            <div class="color-grain w-full aspect-[4/5]" style="background-color: #2C3E35;"></div>
+            <div class="mt-3 text-left">
+              <p class="text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] text-ink">PANTONE 2027-02</p>
+              <p class="text-[8px] sm:text-[9px] tracking-[0.08em] text-muted uppercase mt-0.5">Deep Slate</p>
+              <div class="h-px bg-rule my-2"></div>
+              <p class="text-[11px] font-serif tracking-[0.08em] text-ink">深墨</p>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="deck-card swatch-card p-2 pb-4 sm:p-2.5 sm:pb-5 transform sm:-translate-y-2 sm:-rotate-1 relative overflow-hidden">
+            <div class="color-grain w-full aspect-[4/5]" style="background-color: #D48D32;"></div>
+            <div class="mt-3 text-left">
+              <p class="text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] text-ink">PANTONE 2027-03</p>
+              <p class="text-[8px] sm:text-[9px] tracking-[0.08em] text-muted uppercase mt-0.5">Amber Gold</p>
+              <div class="h-px bg-rule my-2"></div>
+              <p class="text-[11px] font-serif tracking-[0.08em] text-ink">破局金</p>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="deck-card swatch-card p-2 pb-4 sm:p-2.5 sm:pb-5 transform sm:translate-y-2 sm:rotate-1 relative overflow-hidden">
+            <div class="color-grain w-full aspect-[4/5]" style="background-color: #C84B43;"></div>
+            <div class="mt-3 text-left">
+              <p class="text-[9px] sm:text-[10px] font-semibold tracking-[0.1em] text-ink">PANTONE 2027-04</p>
+              <p class="text-[8px] sm:text-[9px] tracking-[0.08em] text-muted uppercase mt-0.5">Terracotta Rose</p>
+              <div class="h-px bg-rule my-2"></div>
+              <p class="text-[11px] font-serif tracking-[0.08em] text-ink">溫潤紅</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Draw Button -->
+        <button
+          id="draw-btn"
+          type="button"
+          class="group relative px-9 py-3.5 bg-ink text-paper text-xs sm:text-sm tracking-[0.22em] font-medium border border-ink hover:bg-transparent hover:text-ink transition-colors duration-300 cursor-pointer focus:outline-none"
+        >
+          <span id="draw-btn-text">抽取我的 2027 色票</span>
+        </button>
+      </section>
+
+      <!-- VIEW 2: Result State (Hidden initially) -->
+      <section id="result-view" class="hidden w-full max-w-2xl flex-col items-center">
+        <div
+          id="result-card"
+          class="swatch-card w-full p-4 sm:p-6 md:p-7 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 animate-reveal"
+        >
+          <!-- Left: Large Tactile Swatch Block -->
+          <div class="md:col-span-5 flex flex-col">
+            <div
+              id="res-color-block"
+              class="color-grain w-full aspect-[4/3] md:aspect-[3/4] flex flex-col justify-between p-4 border border-black/5"
+            >
+              <div class="flex justify-between items-start">
+                <span id="res-tag" class="text-[10px] tracking-[0.2em] uppercase px-2 py-0.5 bg-white/85 text-ink backdrop-blur-xs">
+                  2027-01
+                </span>
+              </div>
+              <div class="flex justify-between items-end">
+                <span id="res-hex" class="text-[11px] font-mono tracking-[0.14em] px-2 py-0.5 bg-white/85 text-ink">
+                  #E8E2D5
+                </span>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-rule flex items-center justify-between text-[10px] tracking-[0.14em] text-muted">
+              <span id="res-pantone" class="font-semibold text-ink">PANTONE 2027-01</span>
+              <span id="res-en-name" class="uppercase">WARM LINEN</span>
+            </div>
+          </div>
+
+          <!-- Right: Editorial Typography & Blessing -->
+          <div class="md:col-span-7 flex flex-col justify-between text-left">
+            <div>
+              <p class="text-[10px] tracking-[0.24em] text-muted uppercase mb-2">
+                Your Annual Color Forecast
+              </p>
+              <div class="flex items-baseline flex-wrap gap-x-3 gap-y-1">
+                <h2 id="res-zh-name" class="font-serif text-3xl sm:text-[34px] font-semibold tracking-[0.12em] text-ink">
+                  暖光米
+                </h2>
+                <span id="res-theme-en" class="text-xs tracking-[0.14em] text-muted uppercase">
+                  Harmony &amp; Order
+                </span>
+              </div>
+              <p id="res-theme-zh" class="mt-1.5 text-sm sm:text-base font-medium tracking-[0.18em] text-ink">
+                事事對齊
+              </p>
+
+              <div class="h-px bg-rule my-5"></div>
+
+              <p id="res-blessing" class="text-sm sm:text-[15px] leading-[1.9] tracking-[0.06em] text-ink font-light">
+                日常留白，萬物皆有秩序。把節奏調慢一點，今年你最不需要的就是用力過度。
+              </p>
+            </div>
+
+            <!-- Action Tip Box (Minimalist hairline border) -->
+            <div class="mt-6 pt-4 border-t border-dashed border-rule">
+              <p class="text-[10px] tracking-[0.2em] text-muted uppercase mb-1.5">
+                Action Note · 2027 行動小建議
+              </p>
+              <p id="res-action" class="text-xs sm:text-sm leading-relaxed tracking-[0.05em] text-ink">
+                給行程表留出 20% 的空白，好運才會走進來。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Actions -->
+        <div class="mt-8 w-full flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4">
+          <button
+            id="copy-btn"
+            type="button"
+            class="w-full sm:w-auto px-7 py-3 bg-ink text-paper text-xs tracking-[0.2em] border border-ink hover:bg-transparent hover:text-ink transition-colors duration-300 cursor-pointer"
+          >
+            複製我的祝福籤詩
+          </button>
+          <button
+            id="redraw-btn"
+            type="button"
+            class="w-full sm:w-auto px-7 py-3 bg-transparent text-ink text-xs tracking-[0.2em] border border-rule hover:border-ink transition-colors duration-300 cursor-pointer"
+          >
+            再抽一次
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Registration & Signature -->
+    <footer class="border-t border-rule pt-7 pb-2 text-center sm:text-left">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <p class="text-xs sm:text-[13px] tracking-[0.08em] text-ink leading-relaxed">
+            謝謝 2026 的照顧與信任，2027 敘視設計陪你把每個想法調到最準的色階。
+          </p>
+          <p class="text-[11px] tracking-[0.14em] text-muted">
+            敘視設計 Xù Shì Design｜主理人 Sally Tang
+          </p>
+        </div>
+        <div class="text-[10px] tracking-[0.2em] text-muted uppercase sm:text-right">
+          <p>Brand Identity &amp; Visual System</p>
+          <p class="mt-0.5">Spec. No. 2027-NY</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-7">
+        <div class="reg-mark" aria-hidden="true"></div>
+        <div class="reg-mark" aria-hidden="true"></div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Minimalist Toast Message Box (No alert()) -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-ink text-paper text-xs tracking-[0.16em] opacity-0 pointer-events-none transform translate-y-2 z-50 border border-rule"
+  >
+    已複製祝福籤詩，歡迎貼到 LINE 與 Sally 分享
+  </div>
+
+  <script>
+    // Color Swatch Data
+    const SWATCHES = [
+      {
+        id: '2027-01',
+        pantone: 'PANTONE 2027-01',
+        enName: 'WARM LINEN',
+        zhName: '暖光米',
+        hex: '#E8E2D5',
+        themeZh: '事事對齊',
+        themeEn: 'Harmony & Order',
+        blessing: '日常留白，萬物皆有秩序。把節奏調慢一點，今年你最不需要的就是用力過度。',
+        action: '給行程表留出 20% 的空白，好運才會走進來。',
+      },
+      {
+        id: '2027-02',
+        pantone: 'PANTONE 2027-02',
+        enName: 'DEEP SLATE',
+        zhName: '深墨',
+        hex: '#2C3E35',
+        themeZh: '信任與穩行',
+        themeEn: 'Trust & Resilience',
+        blessing: '安穩蓄力，行止皆有底氣。你累積的每一次專業與堅持，都會在 2027 變成最堅實的後盾。',
+        action: '相信自己的判斷，重要的決定就交給直覺與時間。',
+      },
+      {
+        id: '2027-03',
+        pantone: 'PANTONE 2027-03',
+        enName: 'AMBER GOLD',
+        zhName: '破局金',
+        hex: '#D48D32',
+        themeZh: '靈感落地',
+        themeEn: 'Inspiration & Breakthrough',
+        blessing: '破局迎光，靈感悉數成形。那些放在心裡很久的想法，今年非常適合拿出來試試看。',
+        action: '先完成七分飽的版本，剩下的交給市場給你驚喜。',
+      },
+      {
+        id: '2027-04',
+        pantone: 'PANTONE 2027-04',
+        enName: 'TERRACOTTA ROSE',
+        zhName: '溫潤紅',
+        hex: '#C84B43',
+        themeZh: '好事發生',
+        themeEn: 'Warmth & Good Fortune',
+        blessing: '溫潤豐盈，好事自然發生。保持眼神有光、心裡有溫度，對的人與對的機會正在靠近。',
+        action: '主動聯絡一位想念的朋友，一句問候會帶來新緣分。',
+      },
+    ];
+
+    // DOM Elements
+    const deckView = document.getElementById('deck-view');
+    const resultView = document.getElementById('result-view');
+    const resultCard = document.getElementById('result-card');
+    const deckCards = document.querySelectorAll('.deck-card');
+    const drawBtn = document.getElementById('draw-btn');
+    const drawBtnText = document.getElementById('draw-btn-text');
+    const redrawBtn = document.getElementById('redraw-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const toast = document.getElementById('toast');
+
+    // Result fields
+    const resColorBlock = document.getElementById('res-color-block');
+    const resTag = document.getElementById('res-tag');
+    const resHex = document.getElementById('res-hex');
+    const resPantone = document.getElementById('res-pantone');
+    const resEnName = document.getElementById('res-en-name');
+    const resZhName = document.getElementById('res-zh-name');
+    const resThemeEn = document.getElementById('res-theme-en');
+    const resThemeZh = document.getElementById('res-theme-zh');
+    const resBlessing = document.getElementById('res-blessing');
+    const resAction = document.getElementById('res-action');
+
+    let currentSwatch = null;
+    let isDrawing = false;
+    let toastTimer = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    function renderResult(swatch) {
+      currentSwatch = swatch;
+      resColorBlock.style.backgroundColor = swatch.hex;
+      resTag.textContent = swatch.id;
+      resHex.textContent = swatch.hex;
+      resPantone.textContent = swatch.pantone;
+      resEnName.textContent = swatch.enName;
+      resZhName.textContent = swatch.zhName;
+      resThemeEn.textContent = swatch.themeEn;
+      resThemeZh.textContent = swatch.themeZh;
+      resBlessing.textContent = swatch.blessing;
+      resAction.textContent = swatch.action;
+
+      // Retrigger reveal animation
+      resultCard.classList.remove('animate-reveal');
+      void resultCard.offsetWidth;
+      resultCard.classList.add('animate-reveal');
+    }
+
+    function performDraw() {
+      if (isDrawing) return;
+      isDrawing = true;
+      drawBtnText.textContent = '色票打樣中⋯';
+
+      // Subtle sheen sweep across all deck cards
+      deckCards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add('sheen-active');
+        }, index * 80);
+      });
+
+      setTimeout(() => {
+        const pickedIndex = Math.floor(Math.random() * SWATCHES.length);
+        const pickedSwatch = SWATCHES[pickedIndex];
+
+        deckView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+        resultView.classList.add('flex');
+
+        renderResult(pickedSwatch);
+
+        // Reset deck animations
+        deckCards.forEach((card) => card.classList.remove('sheen-active'));
+        drawBtnText.textContent = '抽取我的 2027 色票';
+        isDrawing = false;
+      }, 850);
+    }
+
+    drawBtn.addEventListener('click', performDraw);
+
+    redrawBtn.addEventListener('click', () => {
+      resultView.classList.add('hidden');
+      resultView.classList.remove('flex');
+      deckView.classList.remove('hidden');
+      performDraw();
+    });
+
+    copyBtn.addEventListener('click', () => {
+      if (!currentSwatch) return;
+      const shareText =
+        `我在【敘視設計 Xù Shì Design】抽到了我的 2027 年度幸運色票！\n\n` +
+        `▪ ${currentSwatch.pantone}｜${currentSwatch.zhName} ${currentSwatch.enName} (${currentSwatch.hex})\n` +
+        `▪ 年度主題：${currentSwatch.themeZh}｜${currentSwatch.themeEn}\n` +
+        `▪ 祝福籤詩：${currentSwatch.blessing}\n` +
+        `▪ 行動建議：${currentSwatch.action}\n\n` +
+        `謝謝 2026 的照顧與信任，2027 新年快樂！`;
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareText;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        if (successful) {
+          showToast('已複製祝福籤詩，歡迎貼到 LINE 與 Sally 分享');
+        } else {
+          showToast('複製失敗，請手動選取文字');
+        }
+      } catch (err) {
+        showToast('複製失敗，請手動選取文字');
+      }
+    });
+  </script>
+</body>
+</html>
